@@ -1,8 +1,10 @@
+import contextlib
+import io
 import unittest
 from decimal import Decimal
 from pathlib import Path
 
-from finance_tracker import FinanceTracker, ValidationError, parse_amount
+from finance_tracker import FinanceTracker, ValidationError, parse_amount, main
 
 
 class FinanceTrackerTests(unittest.TestCase):
@@ -37,6 +39,12 @@ class FinanceTrackerTests(unittest.TestCase):
             self.tracker.add("expense", "5", " ", "x", "2026-01-01")
         with self.assertRaises(ValidationError):
             self.tracker.add("expense", "5", "Other", "x", "2026-02-30")
+
+    def test_unusable_database_path_is_reported(self):
+        missing = Path(__file__).with_name("missing-folder") / "data.db"
+        with contextlib.redirect_stderr(io.StringIO()) as errors:
+            self.assertEqual(main(["--db", str(missing), "list"]), 2)
+        self.assertIn("Error:", errors.getvalue())
 
 
 if __name__ == "__main__":

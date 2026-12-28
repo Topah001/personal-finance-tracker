@@ -167,8 +167,8 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
-    tracker = FinanceTracker(args.db)
     try:
+        tracker = FinanceTracker(args.db)
         if args.command == "add":
             transaction_id = tracker.add(
                 args.type, args.amount, args.category, args.description, args.transaction_date
